@@ -1,6 +1,6 @@
 # TGCW UI
 
-Веб-интерфейс для управления профилями и правилами [Telegram Channel Watcher](github.com/shikhov/tg-channel-watcher)
+Веб-интерфейс для управления профилями и правилами для [Telegram Channel Watcher](https://github.com/shikhov/tg-channel-watcher)
 
 ## Технологии
 
