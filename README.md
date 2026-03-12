@@ -2,10 +2,9 @@
 
 Веб-интерфейс для управления профилями и правилами для [Telegram Channel Watcher](https://github.com/shikhov/tg-channel-watcher)
 
-## Технологии
-
-- **Frontend**: React 18 + TypeScript + Vite + Tailwind CSS
-- **Backend**: Node.js + Express + TypeScript + MongoDB
+<div align="center">
+  <img class="logo" src="https://github.com/shikhov/tgcw_ui/raw/main/media/screenshot.png" />
+</div>
 
 ## Запуск локально
 
