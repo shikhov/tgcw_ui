@@ -3,7 +3,7 @@
 Веб-интерфейс для управления профилями и правилами для [Telegram Channel Watcher](https://github.com/shikhov/tg-channel-watcher)
 
 <div align="center">
-  <img class="logo" src="https://github.com/shikhov/tgcw_ui/raw/main/media/screenshot.png" />
+  <img class="logo" src="https://github.com/shikhov/tgcw_ui/raw/main/media/screenshot.png" width="822px"/>
 </div>
 
 ## Запуск локально
