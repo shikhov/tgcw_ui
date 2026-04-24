@@ -15,6 +15,8 @@ export interface Output {
   filter_dupes?: boolean;
   all_messages?: boolean;
   ex_rules?: ExRule[];
+  exec?: boolean;
+  exec_code?: string;
   output_channel: string | number;
 }
 
@@ -40,6 +42,7 @@ export interface Settings {
   api_id?: number | null;
   api_hash?: string | null;
   session?: string | null;
+  telethon_loglevel?: number;
   debug: boolean;
 }
 

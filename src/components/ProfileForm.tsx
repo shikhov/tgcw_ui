@@ -1,5 +1,5 @@
-import { useState, useEffect } from 'react';
-import type { Profile, Output, Rule, ExRule } from '../types';
+import { useEffect, useState } from 'react';
+import type { ExRule, Output, Profile, Rule } from '../types';
 
 interface ProfileFormProps {
   profile: Profile | null;
@@ -30,6 +30,8 @@ export function ProfileForm({ profile, onSave, formRef }: ProfileFormProps) {
             regex: r.regex || '',
             eval: r.eval || '',
           })),
+          exec: Boolean(output.exec),
+          exec_code: output.exec_code || '',
         }))
       );
     } else {
@@ -43,57 +45,53 @@ export function ProfileForm({ profile, onSave, formRef }: ProfileFormProps) {
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
 
-    // Обрабатываем output_channel: если это целое число, преобразуем в int64
     const processedOutputs = outputs.map((o) => {
       const output = { ...o };
       const outputChannel = output.output_channel;
       let processedChannel: string | number = outputChannel;
 
-      // Проверяем, является ли значение целым числом
       if (typeof outputChannel === 'string') {
         const trimmed = outputChannel.trim();
-        if (trimmed !== '') {
-          if (/^-?\d+$/.test(trimmed)) {
-            const intValue = parseInt(trimmed, 10);
-            if (!isNaN(intValue) && isFinite(intValue)) {
-              processedChannel = intValue;
-            }
+        if (trimmed !== '' && /^-?\d+$/.test(trimmed)) {
+          const intValue = parseInt(trimmed, 10);
+          if (!isNaN(intValue) && isFinite(intValue)) {
+            processedChannel = intValue;
           }
         }
       } else if (typeof outputChannel === 'number') {
-        if (Number.isInteger(outputChannel)) {
-          processedChannel = outputChannel;
-        } else {
-          processedChannel = Math.floor(outputChannel);
-        }
+        processedChannel = Number.isInteger(outputChannel) ? outputChannel : Math.floor(outputChannel);
       }
 
       output.output_channel = processedChannel;
 
-      // Очистка правил: оставляем только заполненные поля и только правила с хотя бы одним полем
       if (output.rules) {
         output.rules = output.rules
           .map((r) => {
-            const rule: any = {};
+            const rule: Partial<Rule> = {};
             if (r.regex.trim()) rule.regex = r.regex.trim();
             if (r.eval.trim()) rule.eval = r.eval.trim();
             return rule;
           })
-          .filter((r) => r.regex || r.eval);
+          .filter((r) => r.regex || r.eval) as Rule[];
+
         if (output.rules.length === 0) delete output.rules;
       }
 
       if (output.ex_rules) {
         output.ex_rules = output.ex_rules
           .map((r) => {
-            const rule: any = {};
+            const rule: Partial<ExRule> = {};
             if (r.regex.trim()) rule.regex = r.regex.trim();
             if (r.eval.trim()) rule.eval = r.eval.trim();
             return rule;
           })
-          .filter((r) => r.regex || r.eval);
+          .filter((r) => r.regex || r.eval) as ExRule[];
+
         if (output.ex_rules.length === 0) delete output.ex_rules;
       }
+
+      output.exec = Boolean(output.exec);
+      output.exec_code = output.exec_code ?? '';
 
       return output;
     });
@@ -132,6 +130,8 @@ export function ProfileForm({ profile, onSave, formRef }: ProfileFormProps) {
         any_matching: true,
         hide_forward: false,
         filter_dupes: false,
+        exec: false,
+        exec_code: '',
       },
     ]);
   };
@@ -140,9 +140,15 @@ export function ProfileForm({ profile, onSave, formRef }: ProfileFormProps) {
     setOutputs(outputs.filter((_, i) => i !== index));
   };
 
-  const updateOutput = (index: number, field: keyof Output, value: any) => {
+  const updateOutput = (index: number, field: keyof Output, value: string | boolean | number | Rule[] | ExRule[]) => {
     const updated = [...outputs];
-    updated[index] = { ...updated[index], [field]: value };
+    const nextOutput = { ...updated[index], [field]: value };
+
+    if (field === 'exec' && value === true) {
+      nextOutput.hide_forward = false;
+    }
+
+    updated[index] = nextOutput;
     setOutputs(updated);
   };
 
@@ -303,7 +309,9 @@ export function ProfileForm({ profile, onSave, formRef }: ProfileFormProps) {
 
         <div>
           <div className="flex justify-between items-center mb-3">
-            <label className="block text-xs font-medium text-gray-500 uppercase tracking-wide">Правила вывода</label>
+            <label className="block text-xs font-medium text-gray-500 uppercase tracking-wide">
+              Правила вывода
+            </label>
             <button
               type="button"
               onClick={addOutput}
@@ -357,18 +365,20 @@ export function ProfileForm({ profile, onSave, formRef }: ProfileFormProps) {
 
                     {!output.all_messages && (
                       <>
-                        <div className="flex items-center">
-                          <input
-                            type="checkbox"
-                            id={`hide_forward_${outputIndex}`}
-                            checked={output.hide_forward || false}
-                            onChange={(e) => updateOutput(outputIndex, 'hide_forward', e.target.checked)}
-                            className="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
-                          />
-                          <label htmlFor={`hide_forward_${outputIndex}`} className="ml-2 text-sm text-gray-700">
-                            Скрывать форвард
-                          </label>
-                        </div>
+                        {!output.exec && (
+                          <div className="flex items-center">
+                            <input
+                              type="checkbox"
+                              id={`hide_forward_${outputIndex}`}
+                              checked={output.hide_forward || false}
+                              onChange={(e) => updateOutput(outputIndex, 'hide_forward', e.target.checked)}
+                              className="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
+                            />
+                            <label htmlFor={`hide_forward_${outputIndex}`} className="ml-2 text-sm text-gray-700">
+                              Скрывать форвард
+                            </label>
+                          </div>
+                        )}
 
                         <div className="flex items-center">
                           <input
@@ -466,7 +476,9 @@ export function ProfileForm({ profile, onSave, formRef }: ProfileFormProps) {
 
                       <div>
                         <div className="flex justify-between items-center mb-3">
-                          <label className="block text-xs font-medium text-gray-500 uppercase tracking-wide">Правила</label>
+                          <label className="block text-xs font-medium text-gray-500 uppercase tracking-wide">
+                            Правила
+                          </label>
                           <button
                             type="button"
                             onClick={() => addRule(outputIndex)}
@@ -485,9 +497,7 @@ export function ProfileForm({ profile, onSave, formRef }: ProfileFormProps) {
                                       type="text"
                                       placeholder="Регулярное выражение"
                                       value={rule.regex}
-                                      onChange={(e) =>
-                                        updateRule(outputIndex, ruleIndex, 'regex', e.target.value)
-                                      }
+                                      onChange={(e) => updateRule(outputIndex, ruleIndex, 'regex', e.target.value)}
                                       className="w-full px-0 py-2 border-0 border-b-2 border-gray-300 focus:outline-none focus:border-blue-500 transition-colors bg-transparent font-mono text-sm"
                                     />
                                   </div>
@@ -506,9 +516,7 @@ export function ProfileForm({ profile, onSave, formRef }: ProfileFormProps) {
                                   type="text"
                                   placeholder="Eval выражение"
                                   value={rule.eval}
-                                  onChange={(e) =>
-                                    updateRule(outputIndex, ruleIndex, 'eval', e.target.value)
-                                  }
+                                  onChange={(e) => updateRule(outputIndex, ruleIndex, 'eval', e.target.value)}
                                   className="w-full px-0 py-2 border-0 border-b-2 border-gray-300 focus:outline-none focus:border-blue-500 transition-colors bg-transparent font-mono text-sm"
                                 />
                               </div>
@@ -519,15 +527,44 @@ export function ProfileForm({ profile, onSave, formRef }: ProfileFormProps) {
                     </>
                   )}
 
+                  <div className="space-y-3 border-t border-gray-200 pt-4">
+                    <div className="flex items-center">
+                      <input
+                        type="checkbox"
+                        id={`exec_${outputIndex}`}
+                        checked={output.exec || false}
+                        onChange={(e) => updateOutput(outputIndex, 'exec', e.target.checked)}
+                        className="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
+                      />
+                      <label htmlFor={`exec_${outputIndex}`} className="ml-2 text-sm text-gray-700">
+                        Обработка
+                      </label>
+                    </div>
 
+                    {output.exec && (
+                      <div>
+                        <label
+                          htmlFor={`exec_code_${outputIndex}`}
+                          className="block text-xs font-medium text-gray-500 uppercase tracking-wide mb-2"
+                        >
+                          Код обработки
+                        </label>
+                        <textarea
+                          id={`exec_code_${outputIndex}`}
+                          value={output.exec_code || ''}
+                          onChange={(e) => updateOutput(outputIndex, 'exec_code', e.target.value)}
+                          rows={6}
+                          className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:border-blue-500 transition-colors bg-transparent font-mono text-sm resize-y"
+                        />
+                      </div>
+                    )}
+                  </div>
                 </div>
               </div>
             ))}
           </div>
         </div>
       </div>
-
     </form>
   );
 }
-

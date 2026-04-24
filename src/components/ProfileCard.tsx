@@ -12,9 +12,7 @@ export function ProfileCard({ profile, onEdit, onDelete, onToggle }: ProfileCard
     if (!lastupdate) return null;
 
     try {
-      const date = typeof lastupdate === 'number'
-        ? new Date(lastupdate * 1000)
-        : new Date(lastupdate);
+      const date = typeof lastupdate === 'number' ? new Date(lastupdate * 1000) : new Date(lastupdate);
 
       if (isNaN(date.getTime())) return null;
 
@@ -33,7 +31,11 @@ export function ProfileCard({ profile, onEdit, onDelete, onToggle }: ProfileCard
   const lastUpdateFormatted = formatLastUpdate(profile.lastupdate);
 
   return (
-    <div className={`bg-white shadow-md hover:shadow-lg transition-all duration-200 rounded-lg p-6 border-l-4 ${profile.enable ? 'border-green-500' : 'border-gray-300'}`}>
+    <div
+      className={`bg-white shadow-md hover:shadow-lg transition-all duration-200 rounded-lg p-6 border-l-4 ${
+        profile.enable ? 'border-green-500' : 'border-gray-300'
+      }`}
+    >
       <div className="flex justify-between items-start mb-4">
         <div className="flex-1">
           <div className="flex items-center gap-4">
@@ -41,24 +43,30 @@ export function ProfileCard({ profile, onEdit, onDelete, onToggle }: ProfileCard
 
             <button
               onClick={() => onToggle(profile)}
-              className={`relative inline-flex h-6 w-11 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none focus:ring-2 focus:ring-blue-600 focus:ring-offset-2 ${profile.enable ? 'bg-green-500' : 'bg-gray-300'}`}
+              className={`relative inline-flex h-6 w-11 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none focus:ring-2 focus:ring-blue-600 focus:ring-offset-2 ${
+                profile.enable ? 'bg-green-500' : 'bg-gray-300'
+              }`}
               aria-pressed={profile.enable}
             >
               <span className="sr-only">Toggle Profile</span>
               <span
                 aria-hidden="true"
-                className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow ring-0 transition duration-200 ease-in-out ${profile.enable ? 'translate-x-5' : 'translate-x-0'}`}
+                className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow ring-0 transition duration-200 ease-in-out ${
+                  profile.enable ? 'translate-x-5' : 'translate-x-0'
+                }`}
               />
             </button>
 
-            <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider ${profile.enable ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-500'}`}>
+            <span
+              className={`px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider ${
+                profile.enable ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-500'
+              }`}
+            >
               {profile.enable ? 'Активен' : 'Отключен'}
             </span>
           </div>
           {lastUpdateFormatted && (
-            <p className="text-xs text-gray-500 mt-1">
-              Последнее обновление: {lastUpdateFormatted}
-            </p>
+            <p className="text-xs text-gray-500 mt-1">Последнее обновление: {lastUpdateFormatted}</p>
           )}
         </div>
         <div className="flex space-x-2">
@@ -93,7 +101,9 @@ export function ProfileCard({ profile, onEdit, onDelete, onToggle }: ProfileCard
         </div>
 
         <div>
-          <h4 className="text-xs font-medium text-gray-500 uppercase tracking-wide mb-3">Правила вывода</h4>
+          <h4 className="text-xs font-medium text-gray-500 uppercase tracking-wide mb-3">
+            Правила вывода
+          </h4>
           <div className="space-y-4">
             {profile.output.map((output, idx) => (
               <div key={idx} className="border-l-4 border-blue-500 pl-4 bg-gray-50 rounded-r py-2">
@@ -108,7 +118,9 @@ export function ProfileCard({ profile, onEdit, onDelete, onToggle }: ProfileCard
                         <span className="font-medium">Исключения:</span>
                         <ul className="list-disc list-inside">
                           {output.ex_rules.map((rule, ruleIdx) => (
-                            <li key={ruleIdx} className="font-mono text-xs">{rule.regex}</li>
+                            <li key={ruleIdx} className="font-mono text-xs">
+                              {rule.regex}
+                            </li>
                           ))}
                         </ul>
                       </div>
@@ -135,6 +147,18 @@ export function ProfileCard({ profile, onEdit, onDelete, onToggle }: ProfileCard
                     )}
                   </div>
                 )}
+                {output.exec && (
+                  <div className="mt-2 text-sm text-gray-600">
+                    <div>
+                      <span className="font-medium">Обработка:</span> включена
+                    </div>
+                    {output.exec_code && (
+                      <pre className="mt-1 whitespace-pre-wrap rounded bg-white p-2 font-mono text-xs text-gray-700 border border-gray-200">
+                        {output.exec_code}
+                      </pre>
+                    )}
+                  </div>
+                )}
                 {output.hide_forward && (
                   <div className="text-xs text-gray-500 mt-1">Скрыть форвард</div>
                 )}
@@ -146,4 +170,3 @@ export function ProfileCard({ profile, onEdit, onDelete, onToggle }: ProfileCard
     </div>
   );
 }
-

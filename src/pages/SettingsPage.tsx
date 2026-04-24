@@ -3,6 +3,13 @@ import { settingsApi } from '../api/client';
 import type { Settings } from '../types';
 import { AlertDialog } from '../components/AlertDialog';
 
+const TELETHON_LOGLEVEL_OPTIONS = [
+  { label: 'ERROR', value: 40 },
+  { label: 'WARNING', value: 30 },
+  { label: 'INFO', value: 20 },
+  { label: 'DEBUG', value: 10 },
+] as const;
+
 export function SettingsPage() {
   const [settings, setSettings] = useState<Settings | null>(null);
   const [loading, setLoading] = useState(true);
@@ -38,6 +45,7 @@ export function SettingsPage() {
         typeof settings.sleeptimer === 'string' && settings.sleeptimer.trim() === ''
           ? 300
           : parseInt(String(settings.sleeptimer)) || 300,
+      telethon_loglevel: settings.telethon_loglevel ?? 20,
     };
 
     try {
@@ -147,6 +155,23 @@ export function SettingsPage() {
             rows={3}
             className="w-full px-0 py-2 border-0 border-b-2 border-gray-300 focus:outline-none focus:border-blue-500 transition-colors bg-transparent font-mono text-xs resize-none"
           />
+        </div>
+
+        <div>
+          <label className="block text-xs font-medium text-gray-500 uppercase tracking-wide mb-2">
+            Telethon loglevel
+          </label>
+          <select
+            value={settings.telethon_loglevel ?? 20}
+            onChange={(e) => updateField('telethon_loglevel', parseInt(e.target.value, 10))}
+            className="w-full px-0 py-2 border-0 border-b-2 border-gray-300 focus:outline-none focus:border-blue-500 transition-colors bg-transparent"
+          >
+            {TELETHON_LOGLEVEL_OPTIONS.map((option) => (
+              <option key={option.value} value={option.value}>
+                {option.label}
+              </option>
+            ))}
+          </select>
         </div>
 
         <div>

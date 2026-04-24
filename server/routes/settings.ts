@@ -17,11 +17,15 @@ export function settingsRouter(db: Db) {
           api_id: null,
           api_hash: null,
           session: null,
+          telethon_loglevel: 20,
           debug: false
         });
       }
       if (settings.debug === undefined) {
         settings.debug = false;
+      }
+      if (settings.telethon_loglevel === undefined) {
+        settings.telethon_loglevel = 20;
       }
       res.json(settings);
     } catch (error: any) {
@@ -45,6 +49,9 @@ export function settingsRouter(db: Db) {
       }
       if (typeof settings.api_id === 'number') {
         settings.api_id = new Int32(settings.api_id);
+      }
+      if (typeof settings.telethon_loglevel === 'number') {
+        settings.telethon_loglevel = new Int32(settings.telethon_loglevel);
       }
 
       const result = await db.collection('settings').updateOne(
