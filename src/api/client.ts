@@ -1,5 +1,5 @@
 import axios from 'axios';
-import type { Profile, Settings } from '../types';
+import type { LogEntry, Profile, Settings } from '../types';
 
 export const api = axios.create({
   baseURL: 'api',
@@ -37,5 +37,9 @@ export const profilesApi = {
 export const settingsApi = {
   get: () => api.get<Settings>('settings'),
   update: (settings: Settings) => api.put<Settings>('settings', settings),
+};
+
+export const logsApi = {
+  get: (params?: { after?: string; limit?: number }) => api.get<LogEntry[]>('logs', { params }),
 };
 

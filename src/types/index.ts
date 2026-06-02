@@ -46,3 +46,10 @@ export interface Settings {
   debug: boolean;
 }
 
+export interface LogEntry {
+  _id: string;
+  ts: number;
+  level: string | number;
+  message: string;
+}
+

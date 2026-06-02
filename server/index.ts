@@ -7,6 +7,7 @@ import dotenv from 'dotenv';
 import { profilesRouter } from './routes/profiles.js';
 import { settingsRouter } from './routes/settings.js';
 import { authRouter } from './routes/auth.js';
+import { logsRouter } from './routes/logs.js';
 import { authMiddleware } from './middleware/authMiddleware.js';
 
 dotenv.config();
@@ -37,6 +38,7 @@ MongoClient.connect(mongoUri)
     // Передаем db в роутеры
     app.use('/api/profiles', profilesRouter(db));
     app.use('/api/settings', settingsRouter(db));
+    app.use('/api/logs', logsRouter(db));
 
     // Раздача статических файлов фронтенда в продакшене
     const __filename = fileURLToPath(import.meta.url);

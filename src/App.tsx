@@ -1,6 +1,7 @@
 import { HashRouter as Router, Routes, Route, NavLink } from 'react-router-dom';
 import { ProfilesPage } from './pages/ProfilesPage';
 import { SettingsPage } from './pages/SettingsPage';
+import { LogsPage } from './pages/LogsPage';
 import { Login } from './pages/Login';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { ProtectedRoute } from './components/ProtectedRoute';
@@ -39,6 +40,17 @@ function Navbar() {
               >
                 Настройки
               </NavLink>
+              <NavLink
+                to="/logs"
+                className={({ isActive }) =>
+                  `inline-flex items-center px-4 py-2 text-sm font-medium transition-colors ${isActive
+                    ? 'text-blue-600 border-b-2 border-blue-600'
+                    : 'text-gray-600 hover:text-gray-900 hover:bg-gray-100'
+                  }`
+                }
+              >
+                Лог
+              </NavLink>
             </div>
           </div>
           <div className="flex items-center">
@@ -67,6 +79,7 @@ function App() {
               <Route element={<ProtectedRoute />}>
                 <Route path="/" element={<ProfilesPage />} />
                 <Route path="/settings" element={<SettingsPage />} />
+                <Route path="/logs" element={<LogsPage />} />
               </Route>
             </Routes>
           </main>
